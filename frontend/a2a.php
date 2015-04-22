@@ -14,7 +14,7 @@ try {
 }
 
 if (!isset($_GET['from']) || !isset($_GET['to'])) {
-    $show_form = TRUE;
+    header("Location: https://bitiodine.net/");
 } else {
     $from = trim($_GET['from']);
     $to = trim($_GET['to']);
@@ -47,51 +47,39 @@ if (!isset($_GET['from']) || !isset($_GET['to'])) {
 
 $section_show = <section class="show" />;
 
-if ($show_form) {
-    $section_show->appendChild(<h1>Find transactions between two addresses.</h1>);
-    $section_show->appendChild(<p>Get a list of <strong>transactions</strong> between <strong>two addresses</strong>, filtering by time and transaction amount.</p>);
-    $section_show->appendChild(
-        <form>
-            <input type="text" class="center" id="from_address" placeholder="1AA2MKdGEv7kQZq2KXC5HdQcVaaCS8QcGE" value="1AA2MKdGEv7kQZq2KXC5HdQcVaaCS8QcGE" />
-            <button class="button" id="a2a_button">&rarr;&nbsp;฿&nbsp;&rarr;</button>
-            <input type="text" class="center" id="to_address" placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" value="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" />
-            <br class="clear" />
-        </form>);
+if (isset($error_message)) {
+    $header_message = "No transactions found :(";
+    $subheader = $results = <span />;
+    $description_or_error = <p><span class="error">{$error_message}</span></p>;
 } else {
-    if (isset($error_message)) {
-        $header_message = "No transaction found :(";
-        $subheader = $results = <span />;
-        $description_or_error = <p><span class="error">{$error_message}</span></p>;
-    } else {
-        $header_message = "Here are your transactions.";
-        $subheader = <p>
-                        We found <strong>{$n_tx} transaction{$plural_form}</strong> from <strong>{BlockChain::getShortAddress($from)}</strong> to <strong>{BlockChain::getShortAddress($to)}</strong>.
-                    </p>;
-        $description_or_error = <p>Click on a transaction to get more details.</p>;
-        $tbody = <tbody></tbody>;        
+    $header_message = "Here are your transactions.";
+    $subheader = <p>
+                    We found <strong>{$n_tx} transaction{$plural_form}</strong> from <strong>{BlockChain::getShortAddress($from)}</strong> to <strong>{BlockChain::getShortAddress($to)}</strong> matching your criteria.
+                </p>;
+    $description_or_error = <p>Click on a transaction to get more details.</p>;
+    $tbody = <tbody />;        
 
-        foreach ($tx_hashes as $i => $tx) {
-            $row = <tr><td class="gold"><a class="gold" href={"https://blockr.io/tx/info/$tx"}>$tx</a></td><td>{number_format($values[$i], 8)}&nbsp;฿</td><td class="datetime">$timestamps[$i]</td></tr>;
-            $tbody->appendChild($row);
-        }
-
-        $results =  <table id="result_table">
-                        <thead>
-                            <tr>
-                            <th>Transaction hash</th>
-                            <th data-sort="string">Date / Time</th>
-                            <th data-sort="float">Amount</th>
-                            </tr>
-                        </thead>
-                    {$tbody}
-                    </table>;
+    foreach ($tx_hashes as $i => $tx) {
+        $row = <tr><td><a class="gold mono" href={"https://blockr.io/tx/info/$tx"}>{$tx}</a></td><td data-sort-value={number_format($values[$i], 8)}>{number_format($values[$i], 8)}&nbsp;฿</td><td class="datetime" data-sort-value={$timestamps[$i]}>{$timestamps[$i]}</td></tr>;
+        $tbody->appendChild($row);
     }
 
-    $section_show->appendChild(<h1>{$header_message}</h1>);
-    $section_show->appendChild($subheader);
-    $section_show->appendChild($description_or_error);
-    $section_show->appendChild($results);
+    $results =  <table id="result_table">
+                    <thead>
+                        <tr>
+                        <th>Transaction hash</th>
+                        <th data-sort="float" data-sort-default="desc">Amount</th>
+                        <th data-sort="int">Date / Time</th>
+                        </tr>
+                    </thead>
+                    {$tbody}
+                </table>;
 }
+
+$section_show->appendChild(<h1>{$header_message}</h1>);
+$section_show->appendChild($subheader);
+$section_show->appendChild($description_or_error);
+$section_show->appendChild($results);
 
 $content =
         <div id="main-content">

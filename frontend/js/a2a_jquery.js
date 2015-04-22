@@ -1,20 +1,16 @@
 $(document).ready(function () {
-    $("#a2a_button").click(function (e) {
-        e.preventDefault();
-        if ($("#from_address").val().length > 26 && $("#to_address").val().length > 26) {
-            location.href = 'https://bitiodine.net/a2a/' + encodeURIComponent($("#from_address").val()) + '/' + encodeURIComponent($("#to_address").val());
-        } else {
-            $(this).text("Try again :)");
-            setTimeout(function() {
-                $("#path_button").html("&rarr;&nbsp;฿&nbsp;&rarr;");
-            }, 2000);
-        }
-    });
     $(".soon").click(function (e) {
         e.preventDefault();
         $(this).text("Soon :)").fadeIn(2000).fadeOut(2000);
     });
     $(document).find(".gold").fadeOut(100).fadeIn(500);
-    $(".datetime").text($.format.toBrowserTimeZone(new Date($(this).text() * 1000), 'yyyy-MM-dd HH:mm:ss'));
-    $("#result_table").stupidtable();
+
+    $(".datetime").each(function() {
+        $current_text = $(this).text();
+        $(this).text($.format.toBrowserTimeZone(new Date($current_text * 1000), 'MMM d, yyyy h:mm:ss a'));
+    });
+
+    var $table = $("#result_table").stupidtable();
+    var $th_to_sort = $table.find("thead th").eq(1);
+    $th_to_sort.stupidsort();
 });
